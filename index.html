@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Acode</title>
+    <style>
+        body { 
+            background: #000; 
+            color: #0f0; 
+            font-family: monospace; 
+            padding: 15px; 
+        }
+        #tela { 
+            border: 1px solid #0f0; 
+            padding: 15px; 
+            max-width: 500px; 
+            margin: auto; 
+        }
+        button { 
+            background: #0f0; 
+            color: #000; 
+            border: none; 
+            padding: 12px; 
+            width: 100%; 
+            margin: 8px 0; 
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .voltar { 
+            background: #333; 
+            color: #0f0; 
+            border: 1px solid #0f0;
+        }
+    </style>
+</head>
+<body>
+    <div id="tela"></div>
+
+<script>
+let tela = document.getElementById('tela');
+let historico = []; // Guarda as telas anteriores
+
+function mostrar(txt, btn1, fn1, btn2, fn2, podeVoltar = true) {
+    // Salva a tela atual no histórico antes de mudar
+    if (historico.length === 0 || historico[historico.length-1] !== tela.innerHTML) {
+        historico.push(tela.innerHTML);
+    }
+    
+    let html = txt;
+    if(btn1) html += '<button onclick="'+fn1+'()">' + btn1 + '</button>';
+    if(btn2) html += '<button onclick="'+fn2+'()">' + btn2 + '</button>';
+    
+    // Mostra botão voltar se não for a tela inicial nem final
+    if (podeVoltar && historico.length > 1) {
+        html += '<button class="voltar" onclick="voltar()">← VOLTAR</button>';
+    }
+    
+    tela.innerHTML = html;
+}
+
+function voltar() {
+    if (historico.length > 1) {
+        historico.pop(); // Remove a tela atual
+        tela.innerHTML = historico[historico.length - 1]; // Volta pra anterior
+    }
+}
+
+function fim(txt) {
+    historico.push(tela.innerHTML); // Salva antes do final
+    let html = '<h2>FIM</h2><p>'+txt+'</p>';
+    html += '<button onclick="reiniciar()">Jogar de novo</button>';
+    html += '<button class="voltar" onclick="voltar()">← VOLTAR</button>';
+    tela.innerHTML = html;
+}
+
+function reiniciar() {
+    historico = [];
+    inicio();
+}
+
+function inicio() {
+    historico = []; // Limpa histórico ao reiniciar
+    mostrar(
+        '<h2>NAVE DERELICT</h2><p>Você entra na nave abandonada. 2 portas na frente:</p>',
+        '1. Enfermaria', 'enfermaria',
+        '2. Sala de Máquinas', 'maquinas',
+        false // não mostra voltar na primeira tela
+    );
+}
+
+function enfermaria() {
+    mostrar(
+        '<h2>ENFERMARIA</h2><p>Tripulante infectado no chão. O que faz?</p>',
+        '1. Levar ele com você', 'infectado',
+        '2. Deixar ele e fugir sozinho', 'sobrevivente'
+    );
+}
+
+function maquinas() {
+    mostrar(
+        '<h2>SALA DE MÁQUINAS</h2><p>Reator vai explodir em 10min. Escolha:</p>',
+        '1. Tentar salvar a nave', 'heroi',
+        '2. Ativar autodestruição', 'sacrificio'
+    );
+}
+
+function infectado() {
+    fim('🦠 FINAL: O HOSPEDEIRO<br>Você trouxe a infecção pra colônia. Todos morreram.');
+}
+
+function sobrevivente() {
+    fim('😰 FINAL: ÚNICO SOBREVIVENTE<br>Você escapou, mas a culpa vai te assombrar pra sempre.');
+}
+
+function heroi() {
+    fim('🏆 FINAL: HERÓI<br>Você salvou a nave e eliminou os aliens. Promovido a Capitão!');
+}
+
+function sacrificio() {
+    fim('💥 FINAL: SACRIFÍCIO<br>Você explodiu tudo pra salvar a colônia. Morreu como herói anônimo.');
+}
+
+// Inicia
+inicio();
+</script>
+</body>
+</html>
